@@ -18,3 +18,8 @@ On iPhone or iPad: open the family link in Safari first, then Share → Add to H
 python -m http.server 8000
 ```
 Then open http://localhost:8000.
+
+## Car drawings
+The side views on the car buttons are vector drawings made by `tools/car_art.py`, traced over true side-on photos from Wikimedia Commons (outlines only, no photo pixels):
+- Honda Pilot: "Honda Pilot 3.5 Elite AWD 2024 (54210182186).jpg"
+- Genesis G80 (same DH body as the Hyundai Genesis): "Hyundai Genesis G330 DH Platinum Silver (9).jpg", mirrored.
