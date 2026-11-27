@@ -39,6 +39,8 @@ header p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .cars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .car{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line);text-align:left}
 .car b{font-size:18px}
+.carpic{display:block;width:100%;margin:-2px 0 4px}
+.carpic svg{display:block;width:100%;height:auto}
 .car span{font-size:13px;color:var(--muted)}
 .car[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 
@@ -164,6 +166,41 @@ var CARS={
   g80:{name:'Genesis G80',year:'2019',short:'G80'}
 };
 var CAR_IDS=['pilot','g80'];
+/* Side views of the two family cars, both white, drawn to the same scale
+   (Pilot about 5.0 m long and 1.8 m tall, G80 about 5.0 m long and 1.47 m tall). */
+var CAR_ART=(function(){
+  var BODY='#fff', EDGE='#8794a3', GLASS='#2b3440', ARCH='#3a424d', TIRE='#1f242b', RIM='#c9d1db', HUB='#8794a3';
+  function wheel(x,y,r){
+    var s='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+TIRE+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.6).toFixed(1)+'" fill="'+RIM+'"/>';
+    for(var i=0;i<5;i++){var a=-Math.PI/2+i*2*Math.PI/5; s+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+r*0.55*Math.cos(a)).toFixed(1)+'" y2="'+(y+r*0.55*Math.sin(a)).toFixed(1)+'" stroke="'+HUB+'" stroke-width="1.6"/>';}
+    return s+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.18).toFixed(1)+'" fill="'+HUB+'"/>';
+  }
+  function arch(x,y,r){r+=2.5; return '<path d="M'+(x-r)+','+y+' A'+r+','+r+' 0 0 1 '+(x+r)+','+y+' Z" fill="'+ARCH+'"/>';}
+  function svg(label,inner){return '<svg viewBox="0 0 200 80" role="img" aria-label="'+label+'"><ellipse cx="100" cy="75" rx="94" ry="3" fill="rgba(0,0,0,.12)"/>'+inner+'</svg>';}
+  var body='fill="'+BODY+'" stroke="'+EDGE+'" stroke-width="1.3" stroke-linejoin="round"';
+  return {
+    pilot:svg('White 2023 Honda Pilot, side view',
+      '<path d="M4,60 L4,41 Q5,34 13,33 L49,30 L72,7 Q74,5 79,5 L180,5 Q186,5 188,10 L193,31 Q197,33 197,39 L197,58 Q197,60 194,60 Z" '+body+'/>'+
+      arch(42,60,14)+arch(158,60,14)+
+      '<path d="M57,30 L75,9 Q76.5,8 80,8 L178,8 Q182.5,8 184,12 L188,30 Z" fill="'+GLASS+'"/>'+
+      '<rect x="107" y="7.5" width="5" height="23" fill="'+BODY+'"/><rect x="146" y="7.5" width="5.5" height="23" fill="'+BODY+'"/>'+
+      '<path d="M12,44 L193,42" stroke="'+RIM+'" stroke-width="1"/>'+
+      '<path d="M5,37 L20,35" stroke="#5d6b7a" stroke-width="3" stroke-linecap="round"/>'+
+      '<path d="M192,32 L196.5,34 L196.5,40 L191,40 Z" fill="#c93232"/>'+
+      '<rect x="98" y="34" width="8" height="1.8" rx=".9" fill="#9aa6b2"/><rect x="138" y="34" width="8" height="1.8" rx=".9" fill="#9aa6b2"/>'+
+      wheel(42,60,14)+wheel(158,60,14)),
+    g80:svg('White 2019 Genesis G80, side view',
+      '<path d="M3,61 L3,51 Q4,45 12,44 L60,40 L88,21 Q92,18 100,18 L138,18 Q147,18 153,23 L172,39 L190,40 Q197,41.5 197.5,48 L197.5,58 Q197.5,61 194,61 Z" '+body+'/>'+
+      arch(41,61,13)+arch(160,61,13)+
+      '<path d="M68,40 L90,23.5 Q93,21 100,21 L137,21 Q145,21 150,25.5 L165,40 Z" fill="'+GLASS+'"/>'+
+      '<rect x="117" y="20.5" width="4.5" height="20" fill="'+BODY+'"/>'+
+      '<path d="M11,49 L194,47" stroke="'+RIM+'" stroke-width="1"/>'+
+      '<path d="M4,47 L19,45" stroke="#5d6b7a" stroke-width="3" stroke-linecap="round"/>'+
+      '<path d="M190,41 L197,42.5 L197,46.5 L189,46 Z" fill="#c93232"/>'+
+      '<rect x="105" y="44" width="8" height="1.8" rx=".9" fill="#9aa6b2"/><rect x="141" y="44" width="8" height="1.8" rx=".9" fill="#9aa6b2"/>'+
+      wheel(41,61,13)+wheel(160,61,13))
+  };
+})();
 var SEASONS={winter:{label:'Winter',emoji:'❄️',color:'#2f7ae5'},summer:{label:'Summer',emoji:'☀️',color:'#e8860a'}};
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var KEY='tirelog-v1', DOC='tires/log';
@@ -441,7 +478,7 @@ function chartSVG(c){
 function render(){
   $('cars').innerHTML=CAR_IDS.map(function(c){
     var n=data.entries.filter(function(e){return e.car===c;}).length;
-    return '<button class="car" data-act="car" data-c="'+c+'" aria-pressed="'+(c===car)+'"><b>'+CARS[c].name+'</b><span>'+CARS[c].year+' · '+n+' '+(n===1?'entry':'entries')+'</span></button>';
+    return '<button class="car" data-act="car" data-c="'+c+'" aria-pressed="'+(c===car)+'"><span class="carpic">'+CAR_ART[c]+'</span><b>'+CARS[c].name+'</b><span>'+CARS[c].year+' · '+n+' '+(n===1?'entry':'entries')+'</span></button>';
   }).join('');
 
   var es=carEntries(car), html=specCard(car);
